@@ -3,18 +3,37 @@ import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts.map((post) => ({
+	const posts = (await getCollection('blog')).sort(
+		(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+	);
+	return posts.map((post, idx) => ({
 		params: { slug: post.id },
-		props: post,
+		props: {
+			post,
+			newer: idx > 0 ? posts[idx - 1] : undefined,
+			older: idx < posts.length - 1 ? posts[idx + 1] : undefined,
+		},
 	}));
 }
-type Props = CollectionEntry<'blog'>;
+type Props = {
+	post: CollectionEntry<'blog'>;
+	newer?: CollectionEntry<'blog'>;
+	older?: CollectionEntry<'blog'>;
+};
 
-const post = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
+
+// 阅读时间：按 CJK 字符计 1、英文单词计 1，约 300 字/分钟
+const text = post.body ?? '';
+const cjk = (text.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
+const words = text
+	.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ')
+	.split(/\s+/).filter(Boolean).length;
+const minutes = Math.max(1, Math.round((cjk + words) / 300));
+const readingTime = `${minutes} 分钟`;
 ---
 
-<BlogPost {...post.data}>
+<BlogPost {...post.data} id={post.id} readingTime={readingTime} newer={newer} older={older}>
 	<Content />
 </BlogPost>

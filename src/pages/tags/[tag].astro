@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('blog');
+	const tags = new Map<string, typeof posts>();
+	for (const post of posts) {
+		for (const tag of post.data.tags ?? []) {
+			if (!tags.has(tag)) tags.set(tag, []);
+			tags.get(tag)!.push(post);
+		}
+	}
+	const ret = [...tags.entries()].map(([tag, taggedPosts]) => ({
+		params: { tag },
+		props: {
+			posts: taggedPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()),
+		},
+	}));
+	return ret;
+}
+
+const { tag, posts } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={`#${tag} · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<style>
+			.post-list {
+				list-style: none;
+				padding: 0;
+				margin: 2em 0;
+			}
+			.post-list li {
+				padding: 0.8em 0;
+				border-bottom: 1px solid rgb(var(--gray-light));
+			}
+			.post-list a {
+				display: flex;
+				justify-content: space-between;
+				gap: 1em;
+				text-decoration: none;
+				color: rgb(var(--gray-dark));
+			}
+			.post-list a:hover .title {
+				color: var(--accent);
+			}
+			.post-list .title {
+				color: rgb(var(--black));
+			}
+			.post-list .date {
+				color: rgb(var(--gray));
+				font-size: 0.8em;
+				white-space: nowrap;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>🏷️ #{tag}</h1>
+			<p>共 {posts.length} 篇 · <a href={`${base}/tags/`}>查看全部标签</a></p>
+			<ul class="post-list">
+				{
+					posts.map((post) => (
+						<li>
+							<a href={`${base}/blog/${post.id}/`}>
+								<span class="title">{post.data.title}</span>
+								<span class="date"><FormattedDate date={post.data.pubDate} /></span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</main>
+		<Footer />
+	</body>
+</html>

@@ -1,11 +1,12 @@
 ---
 import { SITE_TITLE } from '../consts';
 import HeaderLink from './HeaderLink.astro';
+import ThemeToggle from './ThemeToggle.astro';
 
 const base = import.meta.env.BASE_URL;
 ---
 
-<header>
+<header class="site-header">
 	<nav>
 		<h2>
 			<a href={`${base}/`}>{SITE_TITLE}</a>
@@ -14,8 +15,10 @@ const base = import.meta.env.BASE_URL;
 			<HeaderLink href={`${base}/`}>Home</HeaderLink>
 			<HeaderLink href={`${base}/blog/`}>Blog</HeaderLink>
 			<HeaderLink href={`${base}/about/`}>About</HeaderLink>
+			<HeaderLink href={`${base}/tags/`}>Tags</HeaderLink>
 		</div>
-		<div class="social-links">
+		<div class="header-right">
+			<div class="social-links">
 			<a href="https://github.com/interset-wq" target="_blank">
 				<span class="sr-only">GitHub</span>
 				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32">
@@ -35,15 +38,21 @@ const base = import.meta.env.BASE_URL;
 				</svg>
 			</a>
 		</div>
-	</nav>
+		<ThemeToggle />
+	</div>
+</nav>
 </header>
 <style>
-	header {
-		margin: 0;
-		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
-	}
+header {
+	margin: 0;
+	padding: 0 1em;
+	box-shadow: 0 2px 8px rgba(var(--black), 5%);
+}
+.header-right {
+	display: flex;
+	align-items: center;
+	gap: 0.6em;
+}
 	h2 {
 		margin: 0;
 		font-size: 1em;

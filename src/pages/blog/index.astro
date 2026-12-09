@@ -11,78 +11,99 @@ const base = import.meta.env.BASE_URL;
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+// 阅读时间（与 [...slug].astro 同口径：CJK 计字 + 英文计词，300/分钟）
+function readingTime(body = ''): string {
+	const cjk = (body.match(/[\u4e00-\u9fff\u3400-\u4dbf]/g) || []).length;
+	const words = body
+		.replace(/[\u4e00-\u9fff\u3400-\u4dbf]/g, ' ')
+		.split(/\s+/).filter(Boolean).length;
+	return `${Math.max(1, Math.round((cjk + words) / 300))} 分钟`;
+}
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`文章 · ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
 			main {
 				width: 960px;
 			}
-			ul {
+			.post-list {
 				display: flex;
 				flex-wrap: wrap;
-				gap: 2rem;
+				gap: 1.5rem;
 				list-style-type: none;
 				margin: 0;
 				padding: 0;
 			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
-				text-align: center;
-			}
-			ul li:first-child img {
-				width: 100%;
-			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
-			}
-			ul li img {
-				margin-bottom: 0.5rem;
+			.post-card {
+				width: calc(50% - 0.75rem);
+				border: 1px solid rgb(var(--gray-light));
 				border-radius: 12px;
+				overflow: hidden;
+				background: rgb(var(--gray-light), 40%);
+				display: flex;
+				flex-direction: column;
 			}
-			ul li a {
-				display: block;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
-			}
-			ul a:hover img {
+			.post-card:hover {
+				border-color: var(--accent);
 				box-shadow: var(--box-shadow);
 			}
+			.post-card > a {
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+				color: inherit;
+				text-decoration: none;
+			}
+			.card-img {
+				width: 100%;
+			}
+			.card-img img {
+				display: block;
+				width: 100%;
+				border-radius: 0;
+			}
+			.card-body {
+				padding: 1em 1.2em 1.2em;
+				display: flex;
+				flex-direction: column;
+				flex: 1;
+			}
+			.card-tags {
+				display: flex;
+				gap: 0.4em;
+				flex-wrap: wrap;
+				margin-bottom: 0.5em;
+			}
+			.card-title {
+				margin: 0 0 0.35em;
+				font-size: 1.25em;
+				color: rgb(var(--black));
+				line-height: 1.3;
+			}
+			.card-desc {
+				margin: 0 0 0.75em;
+				color: rgb(var(--gray));
+				font-size: 0.85em;
+				flex: 1;
+				display: -webkit-box;
+				-webkit-line-clamp: 2;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+			.card-meta {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				color: rgb(var(--gray));
+				font-size: 0.78em;
+			}
 			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
+				.post-card {
 					width: 100%;
-					text-align: center;
-				}
-				ul li:first-child {
-					margin-bottom: 0;
-				}
-				ul li:first-child .title {
-					font-size: 1.563em;
 				}
 			}
 		</style>
@@ -90,23 +111,34 @@ const posts = (await getCollection('blog')).sort(
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{posts.map((post) => (
-						<li>
-							<a href={`${base}/blog/${post.id}/`}>
-								{post.data.heroImage && (
+			<ul class="post-list">
+				{posts.map((post) => (
+					<li class="post-card">
+						<a href={`${base}/blog/${post.id}/`}>
+							{post.data.heroImage && (
+								<div class="card-img">
 									<Image width={720} height={360} src={post.data.heroImage} alt="" />
+								</div>
+							)}
+							<div class="card-body">
+								{(post.data.tags ?? []).length > 0 && (
+									<div class="card-tags">
+										{(post.data.tags ?? []).map((tag: string) => (
+											<span class="tag-pill">#{tag}</span>
+										))}
+									</div>
 								)}
-								<h4 class="title">{post.data.title}</h4>
-								<p class="date">
+								<h4 class="card-title">{post.data.title}</h4>
+								<p class="card-desc">{post.data.description ?? ''}</p>
+								<div class="card-meta">
 									<FormattedDate date={post.data.pubDate} />
-								</p>
-							</a>
-						</li>
-					))}
-				</ul>
-			</section>
+									<span>⏱ {readingTime(post.body)}</span>
+								</div>
+							</div>
+						</a>
+					</li>
+				))}
+			</ul>
 		</main>
 		<Footer />
 	</body>

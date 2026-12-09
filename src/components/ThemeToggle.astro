@@ -1,0 +1,29 @@
+---
+const base = import.meta.env.BASE_URL;
+---
+
+<button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换亮/暗主题" title="切换主题">
+	🌙
+</button>
+
+<script>
+	function applyTheme(): void {
+		const saved = localStorage.getItem('theme');
+		const dark = saved
+			? saved === 'dark'
+			: window.matchMedia('(prefers-color-scheme: dark)').matches;
+		document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+	}
+
+	// run immediately (also inline-injected by BaseHead for first paint)
+	applyTheme();
+
+	document.getElementById('theme-toggle')?.addEventListener('click', () => {
+		const cur = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+		localStorage.setItem('theme', cur);
+		applyTheme();
+		// keep icon in sync
+		const btn = document.getElementById('theme-toggle');
+		if (btn) btn.textContent = cur === 'dark' ? '☀️' : '🌙';
+	});
+</script>
