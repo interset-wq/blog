@@ -1,21 +1,23 @@
 ---
 title: "matplotlib"
-description: "从旧站 d111kc.top 迁移的文章"
+description: "matplotlib 绘图基础：图形、坐标轴、样式与子图。"
 pubDate: 2025-07-31
-tags: ["legacy"]
+tags: ["Python", "数据可视化"]
+seriesId: "legacy-41"
+seriesOrder: 0
 ---
 
-✏️ `本文创建于2025-5-16
+✏️ `本文创建于2025-5-16`
 
-[matplotlib官方文档
+[matplotlib官方文档](https://matplotlib.org/stable/users/index.html)
 
 ## 第三方库matplotlib
 
 ### 折线图plot
 
-```
+```python
 import matplotlib.pyplot as plt
-squares = [1, 4, 9, 16, 25](https://matplotlib.org/stable/users/index.html)
+squares = [1, 4, 9, 16, 25]
 fig, ax = plt.subplots()
 ax.plot(squares) # 绘图
 plt.show() # 显示图像
@@ -23,7 +25,7 @@ plt.show() # 显示图像
 
 subplots()函数可在一个图形（figure）中绘制一或多个绘图（plot）。变量 fig 表示由生成的一系列绘图构成的整个图形。变量 ax 表示图形中的绘图，在大多数情况下，使用这个变量来定义和定制绘图。
 
-```
+```python
 import matplotlib.pyplot as plt
 squares = [1, 4, 9, 16, 25]
 fig, ax = plt.subplots()
@@ -39,7 +41,7 @@ plt.show()
 
 plot()方法默认为x轴从0开始。上面的图线有问题，需要纠正
 
-```
+```python
 import matplotlib.pyplot as plt
 input_values = [1, 2, 3, 4, 5]
 squares = [1, 4, 9, 16, 25]
@@ -56,7 +58,7 @@ plt.show()
 
 Matplotlib有很多内置样式：
 
-```
+```batchfile
 >>> import matplotlib.pyplot as plt
 >>> plt.style.available
 ['Solarize_Light2', '_classic_test_patch', '_mpl-gallery', '_mpl-gallery-nogrid', 'bmh', 'classic', 'dark_background', 'fast', 'fivethirtyeight', 'ggplot', 'grayscale', 'seaborn-v0_8', 'seaborn-v0_8-bright', 'seaborn-v0_8-colorblind', 'seaborn-v0_8-dark', 'seaborn-v0_8-dark-palette', 'seaborn-v0_8-darkgrid', 'seaborn-v0_8-deep', 'seaborn-v0_8-muted', 'seaborn-v0_8-notebook', 'seaborn-v0_8-paper', 'seaborn-v0_8-pastel', 'seaborn-v0_8-poster', 'seaborn-v0_8-talk', 'seaborn-v0_8-ticks', 'seaborn-v0_8-white', 'seaborn-v0_8-whitegrid', 'tableau-colorblind10']
@@ -65,7 +67,7 @@ Matplotlib有很多内置样式：
 使用内置样式seaborn-v0_8
 
 ```
-`import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt
 input_values = [1, 2, 3, 4, 5]
 squares = [1, 4, 9, 16, 25]
 plt.style.use('seaborn-v0_8')
@@ -78,14 +80,13 @@ ax.set_ylabel("Square of Value", fontsize=14)# y坐标名称
 # 设置刻度标记的样式
 ax.tick_params(labelsize=14)# 设置坐标轴刻度标记字号
 plt.show()
-
 ```
 
 ### 散点图scatter
 
 绘制一个点
 
-```
+```python
 import matplotlib.pyplot as plt
 plt.style.use('seaborn-v0_8')
 fig, ax = plt.subplots()
@@ -102,7 +103,7 @@ plt.show()
 绘制一系列点
 
 ```
-`import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt
 x_values = [1, 2, 3, 4, 5]
 y_values = [1, 4, 9, 16, 25]
 plt.style.use('seaborn-v0_8')
@@ -115,12 +116,11 @@ ax.set_ylabel("Square of Value", fontsize=14)# y标签
 # 设置刻度标记的样式
 ax.tick_params(labelsize=14)# 设置刻度标记字号
 plt.show()
-
 ```
 
 使用列表推导式绘制更多点
 
-```
+```python
 import matplotlib.pyplot as plt
 x_values = range(1, 1001)
 y_values = [x**2 for x in x_values]# 列表推导式
@@ -155,7 +155,7 @@ plt.show()
 
 random_walk.py
 
-```
+```python
 from random import choice
 
 class RandomWalk:
@@ -192,7 +192,7 @@ class RandomWalk:
 
 rw_visual.py
 
-```
+```python
 import matplotlib.pyplot as plt
 
 from random_walk import RandomWalk
@@ -235,7 +235,7 @@ plotly库绘制图形后使用浏览器显示，支持中文字体
 
 die.py
 
-```
+```python
 from random import randint# randint包括左右端点
 
 class Die:
@@ -250,7 +250,7 @@ class Die:
 
 ### 投掷一枚六面骰子D6
 
-```
+```python
 import plotly.express as px # 此库使用默认浏览器打开图像，支持中文字体
 
 from die import Die
@@ -279,7 +279,7 @@ fig.show()
 
 ### 投掷2个D6
 
-```
+```python
 import plotly.express as px # 此库使用默认浏览器打开图像，支持中文字体
 
 from die import Die
@@ -316,7 +316,7 @@ fig.show()
 
 ### datetime
 
-```
+```batchfile
 >>> from datetime import datetime
 >>> first_date = datetime.strptime('2021-07-01', '%Y-%m-%d')
 >>> print(first_date)
@@ -325,47 +325,25 @@ fig.show()
 
 首先导入 datetime 模块中的 datetime 类，再调用 strptime() 方法来设置时间格式，并将包含日期的字符串作为第一个实参。第二个实参告诉 Python 如何设置日期的格式。在这里，'%Y-' 让 Python 将字符串中第一个连字符前面的部分视为四位数的年份，'%m-'让 Python 将第二个连字符前面的部分视为表示月份的两位数，'%d' 让 Python 将字符串的最后一部分视为月份中的一天（1～31）。strptime() 方法的第二个实参可接受各种以 % 打头的参数，并根据它们来决定如何解读日期。
 
- | 参数
- | 含义
-
- | %A
- | 星期几，如 Monday
-
- | %B
- | 月份名，如 January
-
- | %m
- | 用数表示的月份（01～12）
-
- | %d
- | 用数表示的月份中的一天（01～31）
-
- | %Y
- | 四位数的年份，如 2019
-
- | %y
- | 两位数的年份，如 19
-
- | %H
- | 24 小时制的小时数（00～23）
-
- | %I
- | 12 小时制的小时数（01～12）
-
- | %p
- | am 或 pm
-
- | %M
- | 分钟数（00～59）
-
- | %S
- | 秒数（00～61）
+| 参数 | 含义 |
+| --- | --- |
+| %A | 星期几，如 Monday |
+| %B | 月份名，如 January |
+| %m | 用数表示的月份（01～12） |
+| %d | 用数表示的月份中的一天（01～31） |
+| %Y | 四位数的年份，如 2019 |
+| %y | 两位数的年份，如 19 |
+| %H | 24 小时制的小时数（00～23） |
+| %I | 12 小时制的小时数（01～12） |
+| %p | am 或 pm |
+| %M | 分钟数（00～59） |
+| %S | 秒数（00～61） |
 
 ### 某地最高温度和最低温度数据可视化
 
 death_valley_highs_lows.py.py
 
-```
+```python
 from pathlib import Path
 import csv
 import matplotlib.pyplot as plt
@@ -418,7 +396,7 @@ plt.show()
 
 eq_explore_data.py
 
-```
+```python
 from pathlib import Path
 import json
 import plotly.express as px
@@ -462,7 +440,7 @@ fig.show()
 
 eq_explore_data.py
 
-```
+```python
 from pathlib import Path
 import json
 import plotly.express as px
@@ -511,7 +489,7 @@ fig.show()
 
 eq_explore_data.py
 
-```
+```python
 from pathlib import Path
 import json
 import plotly.express as px
@@ -563,7 +541,7 @@ fig.show()
 
 数据可视化
 
-```
+```python
 from pathlib import Path
 import json
 import plotly.express as px
@@ -618,7 +596,7 @@ fig.show()
 
 其他渐变色
 
-```
+```batchfile
 >>> import plotly.express as px
 >>> px.colors.named_colorscales()
 ['aggrnyl', 'agsunset', 'blackbody', 'bluered', 'blues', 'blugrn', 'bluyl', 'brwnyl', 'bugn', 'bupu', 'burg', 'burgyl', 'cividis', 'darkmint', 'electric', 'emrld', 'gnbu', 'greens', 'greys', 'hot', 'inferno', 'jet', 'magenta', 'magma', 'mint', 'orrd', 'oranges', 'oryel', 'peach', 'pinkyl', 'plasma', 'plotly3', 'pubu', 'pubugn', 'purd', 'purp', 'purples', 'purpor', 'rainbow', 'rdbu', 'rdpu', 'redor', 'reds', 'sunset', 'sunsetdark', 'teal', 'tealgrn', 'turbo', 'viridis', 'ylgn', 'ylgnbu', 'ylorbr', 'ylorrd', 'algae', 'amp', 'deep', 'dense', 'gray', 'haline', 'ice', 'matter', 'solar', 'speed', 'tempo', 'thermal', 'turbid', 'armyrose', 'brbg', 'earth', 'fall', 'geyser', 'prgn', 'piyg', 'picnic', 'portland', 'puor', 'rdgy', 'rdylbu', 'rdylgn', 'spectral', 'tealrose', 'temps', 'tropic', 'balance', 'curl', 'delta', 'oxy', 'edge', 'hsv', 'icefire', 'phase', 'twilight', 'mrybm', 'mygbm']
@@ -628,15 +606,15 @@ fig.show()
 
 API 是网站的一部分，用于与程序进行交互。这些程序使用非常具体的 URL 请求特定的信息，而这种请求称为 API 调用。请求的数据将以程序易于处理的格式（如 JSON或 CSV）返回。使用外部数据源的应用程序（如集成了社交媒体网站的应用程序）大多依赖 API 调用。
 
-[https://api.github.com/search/repositories?q=language:python+sort:stars
+[https://api.github.com/search/repositories?q=languagestars](https://api.github.com/search/repositories?q=languagestars)
 
-这个 API 调用返回 GitHub 当前托管了多少个 Python 项目，以及有关最受欢迎的Python 仓库的信息。下面来仔细地研究这个 API 调用。开头的[https://api.github.com/ 是 GitHub 的 API 地址。接下来的search/repositories 让 API 搜索 GitHub 上的所有仓库。repositories 后面的问号指出需要传递一个参数。参数 q 表示查询，而等号（=）让我们能够开始指定查询（q=）。接着，通过 language:python 指出只想获取主要语言为 Python 的仓库的信息。最后的 +sort:stars 指定将项目按星数排序。
+这个 API 调用返回 GitHub 当前托管了多少个 Python 项目，以及有关最受欢迎的Python 仓库的信息。下面来仔细地研究这个 API 调用。开头的[https://api.github.com/](https://api.github.com/) 是 GitHub 的 API 地址。接下来的search/repositories 让 API 搜索 GitHub 上的所有仓库。repositories 后面的问号指出需要传递一个参数。参数 q 表示查询，而等号（=）让我们能够开始指定查询（q=）。接着，通过 language:python 指出只想获取主要语言为 Python 的仓库的信息。最后的 +sort:stars 指定将项目按星数排序。
 
-大多数 API 存在速率限制，即在特定时间内可执行的请求数存在限制。要获悉是否接近了 GitHub 的限制，请在浏览器中输入 [https://api.github.com/rate_limit
+大多数 API 存在速率限制，即在特定时间内可执行的请求数存在限制。要获悉是否接近了 GitHub 的限制，请在浏览器中输入 [https://api.github.com/rate_limit](https://api.github.com/rate_limit)
 
 注意：很多 API 要求，在通过注册获得 API 密钥（访问令牌）后，才能执行 API调用。GitHub 没有这样的要求，但获得访问令牌后，配额将高得多。
 
-```
+```python
 import requests
 import plotly.express as px
 
@@ -648,7 +626,7 @@ r = requests.get(url, headers=headers)
 print(f"Status code: {r.status_code}")# 指出请求是否成功（状态码 200表示请求成功）
 # 将响应转换为字典
 response_dict = r.json()
-print(f"Complete results: {not response_dict](https://api.github.com/rate_limit)['incomplete_results'](https://api.github.com/)(https://api.github.com/search/repositories?q=language:python+sort:stars)}")
+print(f"Complete results: {not response_dict['incomplete_results']}")
 # 处理有关仓库的信息
 repo_dicts = response_dict['items']
 repo_links, stars, hover_texts = [], [], [] # 带链接的仓库名称列表，stars列表,鼠标悬停文本列表

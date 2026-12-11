@@ -1,0 +1,22 @@
+{
+	"name": "交点 · Intersect",
+	"short_name": "交点",
+	"description": "在工程与代码的交点上，记录学习、构建与折腾。",
+	"start_url": "/blog/",
+	"scope": "/blog/",
+	"display": "standalone",
+	"background_color": "#f5f1e8",
+	"theme_color": "#1a1713",
+	"icons": [
+		{
+			"src": "/blog/favicon.svg",
+			"sizes": "any",
+			"type": "image/svg+xml"
+		},
+		{
+			"src": "/blog/apple-touch-icon.png",
+			"sizes": "180x180",
+			"type": "image/png"
+		}
+	]
+}

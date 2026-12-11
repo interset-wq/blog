@@ -15,6 +15,10 @@ const blog = defineCollection({
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
 			tags: z.array(z.string()).default([]),
+			// Series grouping: the overview post uses seriesOrder 0, parts 1..n.
+			seriesId: z.string().optional(),
+			seriesTitle: z.string().optional(),
+			seriesOrder: z.number().optional(),
 		}),
 });
 

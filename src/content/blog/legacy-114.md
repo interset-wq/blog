@@ -1,27 +1,27 @@
 ---
 title: "Scrapy 学习笔记"
-description: "从旧站 d111kc.top 迁移的文章"
+description: "Scrapy 爬虫框架：Spider、Item、Pipeline 与中间件。"
 pubDate: 2026-10-05
-tags: ["legacy"]
+tags: ["Python", "爬虫"]
 ---
 
 ## scrapy
 
-[文档
+[文档](docs.scrapy.org)
 
 ## 安装
 
-```
+```bash
 uv add scrapy
 ```
 
 ## 初始化项目
 
-```
+```bash
 scrapy startproject <project-name>
 ```
 
-```
+```bash
 uv run scrapy startproject tutorial
 cd tutorial
 ```
@@ -29,7 +29,7 @@ cd tutorial
 通过脚手架得到以下文件：
 
 ```
-`tutorial/                 # 项目目录
+tutorial/                 # 项目目录
     scrapy.cfg            # deploy configuration file
 
     tutorial/             # project's Python module, you'll import your code from here
@@ -41,12 +41,11 @@ cd tutorial
 
         spiders/          # 爬虫目录
             __init__.py
-
 ```
 
 ## 新建爬虫脚本
 
-```
+```python
 from pathlib import Path
 import scrapy
 
@@ -57,7 +56,7 @@ class QuotesSpider(scrapy.Spider):
     #     urls = [
     #         "https://quotes.toscrape.com/page/1/",
     #         "https://quotes.toscrape.com/page/2/",
-    #     ](docs.scrapy.org)
+    #     ]
     #     for url in urls:
     #         yield scrapy.Request(url=url, callback=self.parse)
 
@@ -76,6 +75,6 @@ class QuotesSpider(scrapy.Spider):
 
 ## 启动爬虫
 
-```
+```bash
 scrapy crawl quotes
 ```

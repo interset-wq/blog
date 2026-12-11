@@ -1,0 +1,178 @@
+---
+interface Props {
+	title: string;
+	tags?: string[];
+	variant?: 'card' | 'banner' | 'thumb';
+	class?: string;
+	index?: number;
+}
+
+const { title, tags = [], variant = 'card', class: className, index } = Astro.props;
+
+const palettes = [
+	{ bg: '#c64a22', bg2: '#8f2c10', ink: '#fdf2e4', glow: '#ff9d70' },
+	{ bg: '#13635a', bg2: '#083f39', ink: '#edf8f3', glow: '#6fd0bd' },
+	{ bg: '#2c3a63', bg2: '#182340', ink: '#eef2fb', glow: '#96ace6' },
+	{ bg: '#a8751f', bg2: '#76500f', ink: '#fdf6e3', glow: '#e9bd63' },
+	{ bg: '#643b56', bg2: '#3f2233', ink: '#f9eef4', glow: '#d59ab7' },
+	{ bg: '#3d4a2c', bg2: '#253018', ink: '#f3f5e7', glow: '#b0c882' },
+];
+
+let hash = 0;
+for (const char of title) {
+	hash = (hash * 31 + char.codePointAt(0)!) % 100000;
+}
+const palette =
+	typeof index === 'number'
+		? palettes[index % palettes.length]
+		: palettes[hash % palettes.length];
+const glyph = title.trim().charAt(0).toUpperCase() || '交';
+const label = variant === 'banner' ? '交点 · INTERSECT' : 'INTERSECT';
+---
+
+<div
+	class:list={['post-cover', `post-cover--${variant}`, className]}
+	style={`--cover-bg:${palette.bg};--cover-bg2:${palette.bg2};--cover-ink:${palette.ink};--cover-glow:${palette.glow};`}
+	aria-hidden="true"
+>
+	<div class="cover-grid"></div>
+	<div class="cover-orbit cover-orbit--a"></div>
+	<div class="cover-orbit cover-orbit--b"></div>
+	<span class="cover-glyph">{glyph}</span>
+	<div class="cover-foot">
+		<span class="cover-brand">{label}</span>
+		<span class="cover-tag">{tags.slice(0, 2).map((tag) => `#${tag}`).join('  ')}</span>
+	</div>
+</div>
+
+<style>
+	.post-cover {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		background:
+			radial-gradient(circle at 78% 18%, var(--cover-glow), transparent 42%),
+			linear-gradient(135deg, var(--cover-bg) 0%, var(--cover-bg2) 100%);
+		color: var(--cover-ink);
+	}
+
+	.post-cover--card {
+		aspect-ratio: 16 / 9;
+	}
+
+	.post-cover--banner {
+		width: 100%;
+		aspect-ratio: 21 / 7;
+		min-height: 170px;
+		border-radius: var(--radius-lg);
+	}
+
+	.post-cover--thumb {
+		width: 2.9rem;
+		height: 2.9rem;
+		flex-shrink: 0;
+		border-radius: 12px;
+	}
+
+	.post-cover--thumb .cover-grid {
+		background-size: 13px 13px;
+	}
+
+	.post-cover--thumb .cover-orbit {
+		display: none;
+	}
+
+	.post-cover--thumb .cover-glyph {
+		right: 4%;
+		bottom: -12%;
+		font-size: 1.5rem;
+		color: rgba(255, 255, 255, 0.2);
+	}
+
+	.post-cover--thumb .cover-foot {
+		display: none;
+	}
+
+	.cover-grid {
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+		background-size: 34px 34px;
+		mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.8), transparent 70%);
+		-webkit-mask-image: linear-gradient(120deg, rgba(0, 0, 0, 0.8), transparent 70%);
+	}
+
+	.cover-orbit {
+		position: absolute;
+		top: 50%;
+		width: 42%;
+		aspect-ratio: 1;
+		border: 1.5px solid rgba(255, 255, 255, 0.28);
+		border-radius: 50%;
+		transform: translateY(-50%);
+		mix-blend-mode: overlay;
+	}
+
+	.cover-orbit--a {
+		right: 18%;
+	}
+
+	.cover-orbit--b {
+		right: 2%;
+	}
+
+	.cover-glyph {
+		position: absolute;
+		right: 5%;
+		bottom: -14%;
+		font-family: var(--font-display);
+		font-size: clamp(7rem, 15vw, 12rem);
+		font-weight: 700;
+		line-height: 1;
+		color: rgba(255, 255, 255, 0.14);
+		user-select: none;
+	}
+
+	.post-cover--banner .cover-glyph {
+		font-size: clamp(9rem, 18vw, 15rem);
+		bottom: -24%;
+	}
+
+	.cover-foot {
+		position: absolute;
+		left: 6%;
+		right: 6%;
+		bottom: 7%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		font-family: var(--font-sans);
+		font-size: 0.58rem;
+		font-weight: 700;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: rgba(255, 255, 255, 0.72);
+	}
+
+	.cover-tag {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		letter-spacing: 0.08em;
+		text-transform: none;
+	}
+
+	@media (max-width: 720px) {
+		.post-cover--banner {
+			aspect-ratio: 16 / 7;
+		}
+
+		.cover-foot {
+			font-size: 0.52rem;
+			letter-spacing: 0.14em;
+		}
+	}
+</style>

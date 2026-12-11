@@ -1,0 +1,83 @@
+---
+import Logo from '../components/Logo.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<BaseLayout title="404" description="页面不存在">
+	<section class="not-found wrap">
+		<div class="nf-art">
+			<span class="nf-code" aria-hidden="true">404</span>
+			<div class="nf-mark">
+				<Logo size={96} showText={false} />
+			</div>
+		</div>
+		<p class="eyebrow">Lost in space</p>
+		<h1>这个交点不存在。</h1>
+		<p class="nf-copy">
+			页面可能被移动、删除了，或者从来就没有存在过。要不回到有光的地方看看？
+		</p>
+		<div class="nf-actions">
+			<a class="btn btn--primary" href={`${base}/`}>回到首页</a>
+			<a class="btn btn--ghost" href={`${base}/posts/`}>浏览文章</a>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.not-found {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		min-height: min(70vh, 640px);
+		padding: clamp(3rem, 8vw, 6rem) 0;
+		text-align: center;
+	}
+
+	.nf-art {
+		position: relative;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 1.6rem;
+	}
+
+	.nf-code {
+		font-family: var(--font-display);
+		font-size: clamp(6rem, 17vw, 11rem);
+		font-weight: 700;
+		line-height: 0.9;
+		letter-spacing: -0.06em;
+		color: var(--bg-soft);
+		-webkit-text-stroke: 1px var(--line-strong);
+		user-select: none;
+	}
+
+	.nf-mark {
+		position: absolute;
+		filter: drop-shadow(0 16px 30px rgba(50, 38, 20, 0.2));
+		transform: rotate(-8deg);
+	}
+
+	.not-found h1 {
+		margin: 0 0 0.5em;
+		font-size: clamp(1.8rem, 4vw, 2.6rem);
+	}
+
+	.nf-copy {
+		max-width: 32rem;
+		margin: 0 0 1.6rem;
+		color: var(--muted);
+		font-size: 0.92rem;
+		line-height: 1.85;
+	}
+
+	.nf-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.7rem;
+	}
+</style>

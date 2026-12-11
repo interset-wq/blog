@@ -1,8 +1,8 @@
 ---
 title: '博客迁移到 Astro'
-description: '旧博客已归档到 d111kc.top/legacy，新家在 GitHub Pages，基于 Astro 静态生成。'
+description: "旧站归档，新家落成：为什么把博客迁到 Astro，以及接下来想写什么。"
 pubDate: 2026-12-08
-tags: ['meta', 'astro']
+tags: ["Astro", "前端", "随笔"]
 ---
 
 欢迎来到新博客！

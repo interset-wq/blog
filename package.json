@@ -1,5 +1,5 @@
 {
-  "name": "@example/blog",
+  "name": "intersect-blog",
   "type": "module",
   "version": "0.0.1",
   "private": true,
@@ -14,10 +14,15 @@
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/markdown-satteri": "^0.4.10",
     "@astrojs/mdx": "^8.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
     "astro": "^7.4.14",
+    "katex": "^0.19.1",
+    "rehype-katex": "^7.0.1",
+    "remark-math": "^6.0.0",
+    "satteri": "^0.11.7",
     "sharp": "^0.35.0"
   }
 }

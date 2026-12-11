@@ -1,33 +1,760 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getCollection } from 'astro:content';
+import FormattedDate from '../components/FormattedDate.astro';
+import Logo from '../components/Logo.astro';
+import PostCover from '../components/PostCover.astro';
+import { SITE_DESCRIPTION } from '../consts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { countTags, getPosts, getTopLevelPosts, postHref, readingTime, tagHref } from '../utils/posts';
+import { tagNote } from '../utils/tags';
+
+const allPosts = getPosts(await getCollection('blog'));
+const posts = getTopLevelPosts(allPosts);
+const latest = posts[0];
+const rest = posts.slice(1, 6);
+const tags = countTags(allPosts);
+const topTags = tags.slice(0, 8);
+
+const base = import.meta.env.BASE_URL;
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>👋 你好，我是 interset-wq</h1>
-			<p>
-				土木工程在读，热爱用代码把想法变成现实。这里记录我的学习笔记、项目复盘和折腾服务器的日常。
+<BaseLayout description={SITE_DESCRIPTION}>
+	<section class="hero">
+		<div class="wrap hero-grid">
+			<div class="hero-copy">
+				<p class="eyebrow reveal">土木工程在读 · 独立构建者</p>
+				<h1 class="reveal reveal-1">
+					<span class="hero-line">在工程与代码的</span>
+					<span class="hero-line hero-line--accent"><em>交点</em>上，记录思考。</span>
+				</h1>
+				<p class="hero-lead reveal reveal-2">
+					我是 interset-wq。喜欢把想法写成代码，也喜欢把服务器折腾成自己想要的样子。
+					这里存放学习笔记、项目复盘，以及那些值得留下来的思考。
+				</p>
+				<div class="hero-actions reveal reveal-3">
+					<a class="btn btn--primary" href={`${base}/posts/`}>
+						开始阅读
+						<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+							<path
+								d="M5 12h13m0 0-5-5m5 5-5 5"
+								stroke="currentColor"
+								stroke-width="1.8"
+								stroke-linecap="round"
+								stroke-linejoin="round"></path>
+						</svg>
+					</a>
+					<a class="btn btn--ghost" href={`${base}/about/`}>关于我</a>
+				</div>
+
+				<div class="hero-stats reveal reveal-3">
+					<div class="stat">
+						<strong>{allPosts.length}</strong>
+						<span>篇文章</span>
+					</div>
+					<div class="stat">
+						<strong>{tags.length}</strong>
+						<span>个主题</span>
+					</div>
+					<div class="stat">
+						<strong>{latest ? <FormattedDate date={latest.data.pubDate} /> : '—'}</strong>
+						<span>最近更新</span>
+					</div>
+				</div>
+			</div>
+
+			<div class="hero-art reveal reveal-2">
+				<div class="brand-card">
+					<div class="card-top">
+						<span>INTERSECT / 交点</span>
+						<span>EST. 2024</span>
+					</div>
+					<div class="card-grid" aria-hidden="true"></div>
+					<div class="card-mark">
+						<Logo size={148} showText={false} />
+					</div>
+					<div class="card-name">交点</div>
+					<div class="card-en">INTERSECT</div>
+					<div class="card-rule"></div>
+					<p class="card-slogan">工程 × 代码<br />构建 × 记录</p>
+					<div class="card-foot">
+						<span>SHIP IT.</span>
+						<span>LEARN. ITERATE.</span>
+					</div>
+				</div>
+				<div class="floating-note">
+					<span class="note-dot"></span>
+					现在：学习 NLP · 折腾自托管
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<section class="wrap section">
+		<div class="section-head">
+			<div>
+				<p class="eyebrow">Latest</p>
+				<h2>最近更新</h2>
+			</div>
+			<a class="more" href={`${base}/posts/`}>全部文章</a>
+		</div>
+
+		{
+			latest && (
+				<div class="featured">
+					<a class="feature-card" href={postHref(latest)}>
+						<PostCover title={latest.data.title} tags={latest.data.tags} />
+						<div class="feature-body">
+							<div class="tag-list">
+								{latest.data.tags.slice(0, 3).map((tag) => (
+									<span class="tag">#{tag}</span>
+								))}
+							</div>
+							<h3>{latest.data.title}</h3>
+							<p>{latest.data.description}</p>
+							<div class="feature-meta">
+								<FormattedDate date={latest.data.pubDate} />
+								<span class="dot">·</span>
+								<span>{readingTime(latest.body)}</span>
+							</div>
+						</div>
+					</a>
+
+					<div class="latest-list">
+						{rest.map((post, index) => (
+							<a class="latest-item" href={postHref(post)}>
+								<span class="latest-num">{String(index + 2).padStart(2, '0')}</span>
+								<div>
+									<h4>{post.data.title}</h4>
+									<div class="latest-meta">
+										<FormattedDate date={post.data.pubDate} />
+										<span>{post.data.tags.slice(0, 2).map((tag) => `#${tag}`).join(' ')}</span>
+									</div>
+								</div>
+								<span class="latest-arrow" aria-hidden="true">↗</span>
+							</a>
+						))}
+						<a class="latest-all" href={`${base}/posts/`}>
+							查看全部 {posts.length} 篇 <span aria-hidden="true">→</span>
+						</a>
+					</div>
+				</div>
+			)
+		}
+	</section>
+
+	<section class="wrap section">
+		<div class="section-head">
+			<div>
+				<p class="eyebrow">Topics</p>
+				<h2>沿着这些线索</h2>
+			</div>
+			<a class="more" href={`${base}/tags/`}>标签索引</a>
+		</div>
+		<p class="section-sub">从编程语言到土木制图，从网络协议到自托管。所有文章都按主题整理好了。</p>
+		<div class="topic-grid">
+			{
+				topTags.map(([tag, count], index) => (
+					<a class="topic-card" href={tagHref(tag)}>
+						<span class="topic-index">{String(index + 1).padStart(2, '0')}</span>
+						<span class="topic-name">#{tag}</span>
+						<span class="topic-note">{tagNote(tag)}</span>
+						<span class="topic-count">{count} 篇</span>
+					</a>
+				))
+			}
+		</div>
+	</section>
+
+	<section class="wrap section">
+		<div class="about-band">
+			<div class="band-head">
+				<Logo size={44} showText={false} />
+				<div>
+					<p class="eyebrow">About</p>
+					<h2>工程思维，代码表达。</h2>
+				</div>
+			</div>
+			<p class="band-copy">
+				从 AutoCAD 到 Django，从概率论到 Node.js。这个博客记录一个土木工程学生如何一点点把好奇心变成能运行的东西。
 			</p>
-			<p>
-				关于我：<b>NLP</b>（Python）学习中 · 用 <b>Expo</b> 做移动应用、<b>Next</b> 搭网站 · 用
-				<b>FastAPI / Express</b> 写 REST API
-			</p>
-			<p>
-				📩 <a href="mailto:intersetwq@gmail.com">intersetwq@gmail.com</a>
-				&nbsp;·&nbsp;🐙 <a href="https://github.com/interset-wq">GitHub</a>
-				&nbsp;·&nbsp;📰 <a href="/blog/rss.xml">RSS 订阅</a>
-			</p>
-			<p><i>Ship it, learn from it, iterate.</i></p>
-		</main>
-		<Footer />
-	</body>
-</html>
+			<a class="btn btn--primary band-btn" href={`${base}/about/`}>
+				认识我
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<path
+						d="M5 12h13m0 0-5-5m5 5-5 5"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"></path>
+				</svg>
+			</a>
+			<span class="band-watermark" aria-hidden="true">交</span>
+		</div>
+	</section>
+</BaseLayout>
+
+<style>
+	.hero {
+		position: relative;
+		padding: clamp(2.8rem, 7vw, 5.5rem) 0 clamp(1.5rem, 4vw, 3rem);
+		overflow: hidden;
+	}
+
+	.hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.12fr) minmax(310px, 0.88fr);
+		align-items: center;
+		gap: clamp(2.2rem, 6vw, 5rem);
+	}
+
+	.hero h1 {
+		margin: 0 0 0.45em;
+		font-size: clamp(2.5rem, 5.4vw, 4rem);
+		font-weight: 700;
+		line-height: 1.14;
+		letter-spacing: -0.035em;
+		text-wrap: wrap;
+	}
+
+	.hero-line {
+		display: block;
+	}
+
+	.hero-line--accent {
+		white-space: nowrap;
+	}
+
+	.hero h1 em {
+		position: relative;
+		font-style: normal;
+		color: var(--accent);
+		background: linear-gradient(transparent 68%, var(--accent-soft) 68%);
+		background-repeat: no-repeat;
+		padding: 0 0.06em;
+	}
+
+	.hero-lead {
+		max-width: 35rem;
+		margin: 0 0 1.8rem;
+		color: var(--ink-2);
+		font-size: clamp(1rem, 1.6vw, 1.08rem);
+		line-height: 1.85;
+	}
+
+	.hero-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.7rem;
+	}
+
+	.hero-stats {
+		display: flex;
+		flex-wrap: wrap;
+		gap: clamp(1.2rem, 4vw, 2.6rem);
+		margin-top: clamp(2rem, 4vw, 3rem);
+		padding-top: 1.4rem;
+		border-top: 1px solid var(--line);
+	}
+
+	.stat {
+		display: flex;
+		flex-direction: column;
+		gap: 0.15rem;
+	}
+
+	.stat strong {
+		font-family: var(--font-display);
+		font-size: 1.42rem;
+		font-weight: 700;
+		line-height: 1.25;
+		color: var(--ink);
+	}
+
+	.stat span {
+		font-size: 0.68rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.hero-art {
+		position: relative;
+		justify-self: end;
+		width: min(100%, 390px);
+	}
+
+	.brand-card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		aspect-ratio: 4 / 4.9;
+		padding: clamp(1.3rem, 3vw, 1.8rem);
+		border-radius: var(--radius-xl);
+		background:
+			radial-gradient(circle at 84% 6%, rgba(217, 84, 43, 0.34), transparent 39%),
+			radial-gradient(circle at 4% 96%, rgba(22, 108, 98, 0.34), transparent 44%), #1a1713;
+		color: #f4eee1;
+		box-shadow:
+			0 2px 0 rgba(255, 255, 255, 0.06) inset,
+			0 30px 70px rgba(50, 38, 20, 0.28);
+		transform: rotate(2.2deg);
+		transition: transform 0.5s var(--ease);
+		overflow: hidden;
+	}
+
+	.brand-card:hover {
+		transform: rotate(0deg) translateY(-4px);
+	}
+
+	.card-top,
+	.card-foot {
+		display: flex;
+		justify-content: space-between;
+		width: 100%;
+		color: rgba(244, 238, 225, 0.62);
+		font-family: var(--font-sans);
+		font-size: 0.52rem;
+		font-weight: 700;
+		letter-spacing: 0.2em;
+	}
+
+	.card-grid {
+		position: absolute;
+		inset: 0;
+		background-image:
+			linear-gradient(rgba(244, 238, 225, 0.07) 1px, transparent 1px),
+			linear-gradient(90deg, rgba(244, 238, 225, 0.07) 1px, transparent 1px);
+		background-size: 30px 30px;
+		mask-image: radial-gradient(circle at 50% 45%, black, transparent 72%);
+		-webkit-mask-image: radial-gradient(circle at 50% 45%, black, transparent 72%);
+	}
+
+	.card-mark {
+		position: relative;
+		align-self: center;
+		margin-top: auto;
+		filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.32));
+	}
+
+	.card-name {
+		position: relative;
+		align-self: center;
+		margin-top: 1.1rem;
+		font-family: var(--font-display);
+		font-size: clamp(2.2rem, 5vw, 2.9rem);
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		line-height: 1;
+		color: #f4eee1;
+	}
+
+	.card-en {
+		position: relative;
+		align-self: center;
+		margin-top: 0.7rem;
+		color: rgba(244, 238, 225, 0.58);
+		font-family: var(--font-sans);
+		font-size: 0.56rem;
+		font-weight: 700;
+		letter-spacing: 0.44em;
+	}
+
+	.card-rule {
+		width: 100%;
+		height: 1px;
+		margin: auto 0 1rem;
+		background: rgba(244, 238, 225, 0.16);
+	}
+
+	.card-slogan {
+		position: relative;
+		margin: 0 0 1.2rem;
+		color: rgba(244, 238, 225, 0.86);
+		font-family: var(--font-display);
+		font-size: 0.92rem;
+		line-height: 1.75;
+		letter-spacing: 0.12em;
+	}
+
+	.floating-note {
+		position: absolute;
+		left: clamp(-2.4rem, -4vw, -1rem);
+		bottom: -0.9rem;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.55rem 0.95rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--bg-elevated);
+		color: var(--ink-2);
+		font-size: 0.68rem;
+		font-weight: 600;
+		box-shadow: var(--shadow-md);
+		transform: rotate(-3deg);
+		white-space: nowrap;
+	}
+
+	.note-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--teal);
+		box-shadow: 0 0 0 4px var(--teal-soft);
+	}
+
+	.featured {
+		display: grid;
+		grid-template-columns: minmax(0, 1.18fr) minmax(300px, 0.82fr);
+		gap: 1.3rem;
+	}
+
+	.feature-card {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		background: var(--bg-elevated);
+		color: inherit;
+		text-decoration: none;
+		overflow: hidden;
+		transition:
+			transform 0.3s var(--ease),
+			box-shadow 0.3s var(--ease),
+			border-color 0.3s;
+	}
+
+	.feature-card:hover {
+		transform: translateY(-5px);
+		border-color: var(--line-strong);
+		box-shadow: var(--shadow-lg);
+	}
+
+	.feature-body {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		padding: clamp(1.2rem, 2.6vw, 1.7rem);
+	}
+
+	.feature-body h3 {
+		margin: 0.75rem 0 0.45rem;
+		font-size: clamp(1.3rem, 2.6vw, 1.6rem);
+		line-height: 1.35;
+		transition: color 0.2s;
+	}
+
+	.feature-card:hover h3 {
+		color: var(--accent);
+	}
+
+	.feature-body p {
+		margin: 0 0 1.1rem;
+		color: var(--muted);
+		font-size: 0.88rem;
+		line-height: 1.75;
+	}
+
+	.feature-meta {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.68rem;
+	}
+
+	.dot {
+		opacity: 0.5;
+	}
+
+	.latest-list {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-lg);
+		background: var(--bg-elevated);
+		overflow: hidden;
+	}
+
+	.latest-item {
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		gap: 0.9rem;
+		align-items: center;
+		flex: 1;
+		padding: 1rem 1.2rem;
+		border-bottom: 1px solid var(--line);
+		color: inherit;
+		text-decoration: none;
+		transition: background 0.15s;
+	}
+
+	.latest-item:hover {
+		background: var(--bg-soft);
+	}
+
+	.latest-num {
+		padding-top: 0.2rem;
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+	}
+
+	.latest-item h4 {
+		margin: 0 0 0.25rem;
+		font-family: var(--font-sans);
+		font-size: 0.94rem;
+		font-weight: 700;
+		line-height: 1.45;
+		color: var(--ink);
+		transition: color 0.15s;
+	}
+
+	.latest-item:hover h4 {
+		color: var(--accent);
+	}
+
+	.latest-meta {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem 0.7rem;
+		color: var(--muted);
+		font-size: 0.66rem;
+	}
+
+	.latest-arrow {
+		color: var(--muted);
+		transition:
+			transform 0.2s var(--ease),
+			color 0.2s;
+	}
+
+	.latest-item:hover .latest-arrow {
+		color: var(--accent);
+		transform: translate(2px, -2px);
+	}
+
+	.latest-all {
+		margin-top: auto;
+		padding: 0.95rem 1.2rem;
+		background: var(--bg-soft);
+		color: var(--ink);
+		font-size: 0.76rem;
+		font-weight: 700;
+		text-align: center;
+		text-decoration: none;
+		transition: background 0.15s;
+	}
+
+	.latest-all:hover {
+		background: var(--accent-soft);
+		color: var(--accent-strong);
+	}
+
+	.topic-grid {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.8rem;
+	}
+
+	.topic-card {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.18rem;
+		padding: 1.1rem 1.2rem;
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--bg-elevated);
+		color: var(--ink);
+		text-decoration: none;
+		overflow: hidden;
+		transition:
+			transform 0.25s var(--ease),
+			border-color 0.25s,
+			box-shadow 0.25s;
+	}
+
+	.topic-card::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		bottom: 0;
+		width: 3px;
+		background: var(--accent);
+		transform: scaleY(0);
+		transform-origin: top;
+		transition: transform 0.25s var(--ease);
+	}
+
+	.topic-card:hover {
+		transform: translateY(-4px);
+		border-color: var(--line-strong);
+		box-shadow: var(--shadow-md);
+	}
+
+	.topic-card:hover::after {
+		transform: scaleY(1);
+	}
+
+	.topic-index {
+		position: absolute;
+		top: 0.7rem;
+		right: 0.8rem;
+		color: var(--line-strong);
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+	}
+
+	.topic-name {
+		font-family: var(--font-display);
+		font-size: 1.12rem;
+		font-weight: 700;
+	}
+
+	.topic-note {
+		color: var(--muted);
+		font-size: 0.7rem;
+	}
+
+	.topic-count {
+		margin-top: 0.75rem;
+		color: var(--accent);
+		font-size: 0.68rem;
+		font-weight: 700;
+	}
+
+	.about-band {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+		align-items: center;
+		gap: clamp(1.5rem, 4vw, 3rem);
+		padding: clamp(1.8rem, 4vw, 2.8rem);
+		border-radius: var(--radius-xl);
+		background: #1a1713;
+		color: #f4eee1;
+		overflow: hidden;
+	}
+
+	:global(:root[data-theme='dark']) .about-band {
+		border: 1px solid var(--line);
+		background: var(--bg-elevated);
+		color: var(--ink);
+	}
+
+	.band-head {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+	}
+
+	.band-head .eyebrow {
+		margin-bottom: 0.35rem;
+		color: rgba(244, 238, 225, 0.55);
+	}
+
+	:global(:root[data-theme='dark']) .band-head .eyebrow {
+		color: var(--muted);
+	}
+
+	.about-band h2 {
+		margin: 0;
+		color: #f4eee1;
+		font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+	}
+
+	:global(:root[data-theme='dark']) .about-band h2 {
+		color: var(--ink);
+	}
+
+	.band-copy {
+		position: relative;
+		margin: 0;
+		color: rgba(244, 238, 225, 0.7);
+		font-size: 0.88rem;
+		line-height: 1.8;
+	}
+
+	:global(:root[data-theme='dark']) .band-copy {
+		color: var(--ink-2);
+	}
+
+	.band-btn {
+		position: relative;
+		background: #f4eee1;
+		color: #1a1713;
+	}
+
+	.band-btn:hover {
+		background: var(--accent);
+		color: #fff8f3;
+	}
+
+	.band-watermark {
+		position: absolute;
+		right: -1rem;
+		bottom: -3.2rem;
+		color: rgba(244, 238, 225, 0.055);
+		font-family: var(--font-display);
+		font-size: 11rem;
+		font-weight: 700;
+		line-height: 1;
+		pointer-events: none;
+	}
+
+	@media (max-width: 980px) {
+		.hero-grid {
+			grid-template-columns: 1fr;
+		}
+
+		.hero-art {
+			justify-self: center;
+			width: min(100%, 350px);
+		}
+
+		.featured {
+			grid-template-columns: 1fr;
+		}
+
+		.topic-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.about-band {
+			grid-template-columns: 1fr;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.hero-stats {
+			gap: 1.1rem 1.6rem;
+		}
+
+		.hero-line--accent {
+			white-space: normal;
+		}
+
+		.stat strong {
+			font-size: 1.15rem;
+		}
+
+		.brand-card {
+			aspect-ratio: 4 / 4.7;
+		}
+
+		.floating-note {
+			left: 0.4rem;
+			bottom: -1rem;
+			font-size: 0.62rem;
+		}
+
+		.topic-grid {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

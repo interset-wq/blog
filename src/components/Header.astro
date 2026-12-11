@@ -1,89 +1,325 @@
 ---
-import { SITE_TITLE } from '../consts';
-import HeaderLink from './HeaderLink.astro';
+import { NAV_LINKS, SITE_TITLE } from '../consts';
+import Logo from './Logo.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const base = import.meta.env.BASE_URL;
+const pathname = Astro.url.pathname.slice(base.length).replace(/\/+$/, '') || '/';
+
+function isActive(href: string) {
+	const clean = href.replace(/\/+$/, '') || '/';
+	return clean === '/' ? pathname === '/' : pathname === clean || pathname.startsWith(`${clean}/`);
+}
 ---
 
-<header class="site-header">
-	<nav>
-		<h2>
-			<a href={`${base}/`}>{SITE_TITLE}</a>
-		</h2>
-		<div class="internal-links">
-			<HeaderLink href={`${base}/`}>Home</HeaderLink>
-			<HeaderLink href={`${base}/blog/`}>Blog</HeaderLink>
-			<HeaderLink href={`${base}/about/`}>About</HeaderLink>
-			<HeaderLink href={`${base}/tags/`}>Tags</HeaderLink>
-		</div>
-		<div class="header-right">
-			<div class="social-links">
-			<a href="https://github.com/interset-wq" target="_blank">
-				<span class="sr-only">GitHub</span>
-				<svg viewBox="0 0 16 16" aria-hidden="true" width="32" height="32">
-					<path
-						fill="currentColor"
-						d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+<header class="site-header" data-site-header>
+	<div class="wrap header-inner">
+		<Logo href={`${base}/`} size={36} />
+
+		<nav class="desktop-nav" aria-label="主导航">
+			{
+				NAV_LINKS.map((link) => (
+					<a
+						href={`${base}${link.href}`}
+						class:list={['nav-link', { active: isActive(link.href) }]}
+					>
+						<span class="nav-zh">{link.label}</span>
+						<span class="nav-en">{link.en}</span>
+					</a>
+				))
+			}
+		</nav>
+
+		<div class="header-actions">
+			<button class="icon-btn search-trigger" type="button" data-search-open aria-label="搜索文章">
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+					<circle cx="10.8" cy="10.8" r="6.6" stroke="currentColor" stroke-width="1.8"></circle>
+					<path d="m16 16 4.2 4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
 					></path>
 				</svg>
-			</a>
-			<a href={`${base}/rss.xml`} target="_blank">
-				<span class="sr-only">RSS</span>
-				<svg viewBox="0 0 24 24" aria-hidden="true" width="28" height="28">
+				<span class="search-hint">⌘K</span>
+			</button>
+
+			<ThemeToggle />
+
+			<button
+				class="icon-btn menu-trigger"
+				type="button"
+				aria-label="打开导航菜单"
+				aria-expanded="false"
+				aria-controls="mobile-nav"
+				data-menu-toggle
+			>
+				<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
 					<path
-						fill="currentColor"
-						d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20C5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93z"
-					></path>
+						d="M4 7h16M4 12h16M4 17h16"
+						stroke="currentColor"
+						stroke-width="1.8"
+						stroke-linecap="round"></path>
 				</svg>
-			</a>
+			</button>
 		</div>
-		<ThemeToggle />
 	</div>
-</nav>
+
+	<div class="mobile-nav" id="mobile-nav" data-mobile-nav hidden>
+		<nav aria-label="移动端导航">
+			{
+				NAV_LINKS.map((link) => (
+					<a
+						href={`${base}${link.href}`}
+						class:list={['mobile-link', { active: isActive(link.href) }]}
+					>
+						<span>{link.label}</span>
+						<span class="mobile-en">{link.en}</span>
+					</a>
+				))
+			}
+		</nav>
+		<div class="mobile-foot">
+			<a href={`${base}/rss.xml`}>RSS 订阅</a>
+			<a href="https://github.com/interset-wq">GitHub</a>
+			<span>{SITE_TITLE} · Intersect</span>
+		</div>
+	</div>
 </header>
-<style>
-header {
-	margin: 0;
-	padding: 0 1em;
-	box-shadow: 0 2px 8px rgba(var(--black), 5%);
-}
-.header-right {
-	display: flex;
-	align-items: center;
-	gap: 0.6em;
-}
-	h2 {
-		margin: 0;
-		font-size: 1em;
+
+<script>
+	const header = document.querySelector('[data-site-header]');
+	const menuButton = document.querySelector<HTMLButtonElement>('[data-menu-toggle]');
+	const mobileNav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+
+	function setMenu(open: boolean) {
+		if (!menuButton || !mobileNav) return;
+		menuButton.setAttribute('aria-expanded', String(open));
+		menuButton.setAttribute('aria-label', open ? '关闭导航菜单' : '打开导航菜单');
+		mobileNav.hidden = !open;
 	}
 
-	h2 a,
-	h2 a.active {
-		text-decoration: none;
+	menuButton?.addEventListener('click', () => {
+		setMenu(mobileNav?.hidden ?? true);
+	});
+
+	window.addEventListener('resize', () => {
+		if (window.innerWidth > 860) setMenu(false);
+	});
+
+	const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 6);
+	onScroll();
+	window.addEventListener('scroll', onScroll, { passive: true });
+</script>
+
+<style>
+	.site-header {
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		background: color-mix(in srgb, var(--bg) 82%, transparent);
+		-webkit-backdrop-filter: blur(16px) saturate(150%);
+		backdrop-filter: blur(16px) saturate(150%);
+		border-bottom: 1px solid transparent;
+		transition:
+			border-color 0.25s,
+			box-shadow 0.25s,
+			background 0.25s;
 	}
-	nav {
+
+	.site-header.is-scrolled {
+		border-bottom-color: var(--line);
+		box-shadow: 0 8px 30px rgba(50, 38, 20, 0.06);
+	}
+
+	.header-inner {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
+		gap: 1rem;
+		min-height: var(--header-h);
 	}
-	nav a {
-		padding: 1em 0.5em;
-		color: var(--black);
-		border-bottom: 4px solid transparent;
-		text-decoration: none;
-	}
-	nav a.active {
-		text-decoration: none;
-		border-bottom-color: var(--accent);
-	}
-	.social-links,
-	.social-links a {
+
+	.desktop-nav {
 		display: flex;
+		align-items: center;
+		gap: 0.2rem;
+		margin-left: auto;
+		margin-right: 0.8rem;
 	}
-	@media (max-width: 720px) {
-		.social-links {
+
+	.nav-link {
+		position: relative;
+		display: inline-flex;
+		align-items: baseline;
+		gap: 0.42rem;
+		padding: 0.55rem 0.8rem;
+		border-radius: 999px;
+		color: var(--ink-2);
+		text-decoration: none;
+		transition:
+			color 0.15s,
+			background 0.15s;
+	}
+
+	.nav-link:hover {
+		color: var(--ink);
+		background: var(--bg-soft);
+	}
+
+	.nav-zh {
+		font-size: 0.9rem;
+		font-weight: 700;
+	}
+
+	.nav-en {
+		font-size: 0.56rem;
+		font-weight: 700;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+
+	.nav-link.active {
+		color: var(--accent);
+		background: var(--accent-soft);
+	}
+
+	.nav-link.active .nav-en {
+		color: var(--accent);
+		opacity: 0.8;
+	}
+
+	.header-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+
+	.icon-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		height: 38px;
+		padding: 0 0.7rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: var(--bg-elevated);
+		color: var(--ink);
+		cursor: pointer;
+		transition:
+			border-color 0.2s,
+			color 0.2s;
+	}
+
+	.icon-btn:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.icon-btn svg {
+		width: 17px;
+		height: 17px;
+	}
+
+	.search-hint {
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		color: var(--muted);
+		letter-spacing: 0.02em;
+	}
+
+	.menu-trigger {
+		display: none;
+		width: 38px;
+		padding: 0;
+	}
+
+	.mobile-nav {
+		display: none;
+	}
+
+	.mobile-nav[hidden] {
+		display: none;
+	}
+
+	@media (max-width: 860px) {
+		.desktop-nav {
 			display: none;
+		}
+
+		.menu-trigger {
+			display: inline-flex;
+		}
+
+		.search-hint {
+			display: none;
+		}
+
+		.mobile-nav:not([hidden]) {
+			display: block;
+			padding: 0.5rem clamp(1.4rem, 6vw, 4rem) 1.4rem;
+			border-top: 1px solid var(--line);
+			background: var(--bg-elevated);
+			box-shadow: var(--shadow-md);
+			animation: fade 0.18s var(--ease) both;
+		}
+
+		.mobile-nav nav {
+			display: flex;
+			flex-direction: column;
+		}
+
+		.mobile-link {
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			padding: 0.85rem 0.2rem;
+			border-bottom: 1px solid var(--line);
+			color: var(--ink);
+			font-family: var(--font-display);
+			font-size: 1.15rem;
+			font-weight: 700;
+			text-decoration: none;
+		}
+
+		.mobile-link.active {
+			color: var(--accent);
+		}
+
+		.mobile-en {
+			font-family: var(--font-sans);
+			font-size: 0.62rem;
+			font-weight: 700;
+			letter-spacing: 0.16em;
+			text-transform: uppercase;
+			color: var(--muted);
+		}
+
+		.mobile-foot {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem 1.2rem;
+			padding-top: 1rem;
+			font-size: 0.78rem;
+			color: var(--muted);
+		}
+
+		.mobile-foot a {
+			color: var(--muted);
+			text-decoration: none;
+		}
+
+		.mobile-foot a:hover {
+			color: var(--accent);
+		}
+
+		.mobile-foot span {
+			margin-left: auto;
+		}
+	}
+
+	@media (max-width: 420px) {
+		.search-trigger {
+			width: 38px;
+			padding: 0;
 		}
 	}
 </style>
