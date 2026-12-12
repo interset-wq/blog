@@ -45,6 +45,53 @@ const year = new Date().getFullYear();
 		</div>
 	</div>
 
+	<div class="wrap footer-app">
+		<div class="footer-app-card">
+			<span class="footer-app-icon" aria-hidden="true">P</span>
+			<div class="footer-app-body">
+				<p class="footer-app-kicker">离线阅读 App</p>
+				<p class="footer-app-title">Pullread</p>
+				<p class="footer-app-desc">Flutter 写的阅读器，把仓库 clone 到手机，断网也能翻这个博客。</p>
+			</div>
+		</div>
+
+		<div class="footer-app-actions">
+			<a
+				class="app-badge"
+				href="https://github.com/interset-wq/pullread/releases/latest"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true"
+					><path
+						d="M12 3v10.2l3.6-3.6 1.4 1.4-6 6-6-6 1.4-1.4L10 13.2V3h2Zm-7 15h14v2H5v-2Z"
+					></path></svg
+				>
+				<span class="app-badge-text">
+					<small>下载</small>
+					<strong>Android APK</strong>
+				</span>
+			</a>
+
+			<a
+				class="app-badge app-badge-ghost"
+				href="https://interset-wq.github.io/pullread/"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true"
+					><path
+						d="M12 4.4a7.6 7.6 0 0 0-2.4 14.8c.4.1.5-.2.5-.4v-1.4c-2.1.5-2.6-1-2.6-1-.4-.9-.9-1.2-.9-1.2-.7-.5.1-.5.1-.5.8.1 1.2.8 1.2.8.7 1.2 1.9.9 2.3.7.1-.5.3-.9.5-1.1-1.7-.2-3.5-.9-3.5-3.9 0-.9.3-1.6.8-2.1-.1-.2-.4-1 .1-2.1 0 0 .6-.2 2.1.8a7.3 7.3 0 0 1 3.8 0c1.5-1 2.1-.8 2.1-.8.5 1.1.2 1.9.1 2.1.5.5.8 1.2.8 2.1 0 3-1.8 3.7-3.5 3.9.3.2.5.7.5 1.4v2.1c0 .2.1.5.5.4A7.6 7.6 0 0 0 12 4.4Z"
+					></path></svg
+				>
+				<span class="app-badge-text">
+					<small>介绍页</small>
+					<strong>pullread</strong>
+				</span>
+			</a>
+		</div>
+	</div>
+
 	<div class="wrap footer-bottom">
 		<span>© {year} 交点 · interset-wq</span>
 		<span class="footer-build">
@@ -119,6 +166,119 @@ const year = new Date().getFullYear();
 		color: var(--accent);
 	}
 
+	.footer-app {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.4rem 2rem;
+		flex-wrap: wrap;
+		padding: clamp(1.6rem, 3vw, 2.2rem) 0;
+		border-top: 1px solid var(--line);
+	}
+
+	.footer-app-card {
+		display: flex;
+		align-items: center;
+		gap: 0.9rem;
+	}
+
+	.footer-app-icon {
+		display: grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 13px;
+		background: var(--accent);
+		color: var(--bg);
+		font-family: var(--font-display);
+		font-size: 1.35rem;
+		font-weight: 700;
+		line-height: 1;
+	}
+
+	.footer-app-body {
+		max-width: 34rem;
+	}
+
+	.footer-app-kicker {
+		margin: 0;
+		color: var(--muted);
+		font-family: var(--font-sans);
+		font-size: 0.62rem;
+		font-weight: 700;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+	}
+
+	.footer-app-title {
+		margin: 0.15rem 0 0.25rem;
+		color: var(--ink);
+		font-family: var(--font-display);
+		font-size: 1.05rem;
+		font-weight: 700;
+	}
+
+	.footer-app-desc {
+		margin: 0;
+		color: var(--ink-2);
+		font-size: 0.8rem;
+		line-height: 1.65;
+	}
+
+	.footer-app-actions {
+		display: flex;
+		gap: 0.6rem;
+		flex-wrap: wrap;
+	}
+
+	.app-badge {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: var(--bg-elevated);
+		text-decoration: none;
+		transition:
+			border-color 0.15s,
+			transform 0.15s;
+	}
+
+	.app-badge:hover {
+		border-color: var(--accent);
+		transform: translateY(-1px);
+	}
+
+	.app-badge svg {
+		width: 20px;
+		height: 20px;
+		fill: var(--ink-2);
+		flex: none;
+	}
+
+	.app-badge:hover svg {
+		fill: var(--accent);
+	}
+
+	.app-badge-text {
+		display: flex;
+		flex-direction: column;
+		line-height: 1.2;
+	}
+
+	.app-badge-text small {
+		color: var(--muted);
+		font-size: 0.6rem;
+		letter-spacing: 0.1em;
+	}
+
+	.app-badge-text strong {
+		color: var(--ink);
+		font-size: 0.84rem;
+		font-weight: 600;
+	}
+
 	.footer-bottom {
 		display: flex;
 		justify-content: space-between;
@@ -146,6 +306,19 @@ const year = new Date().getFullYear();
 
 		.footer-brand {
 			grid-column: 1 / -1;
+		}
+
+		.footer-app {
+			align-items: flex-start;
+		}
+
+		.footer-app-actions {
+			width: 100%;
+		}
+
+		.app-badge {
+			flex: 1 1 auto;
+			justify-content: center;
 		}
 	}
 </style>
