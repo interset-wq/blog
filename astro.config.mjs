@@ -57,7 +57,10 @@ export default defineConfig({
 	site: 'https://interset-wq.github.io',
 	// GitHub Pages 部署在 interset-wq.github.io/blog/ 子路径下
 	base: '/blog',
-	redirects: legacyRedirects,
+	redirects: {
+		...legacyRedirects,
+		'/posts/page/1': '/blog/posts/',
+	},
 	integrations: [mdx(), sitemap()],
 	markdown: {
 		processor: satteri({ features: { math: true }, hastPlugins: [katexMath] }),

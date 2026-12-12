@@ -2,6 +2,9 @@ import type { CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
 
+/** 每页文章数，列表页和分页路由共用。 */
+export const POSTS_PER_PAGE = 10;
+
 export type SeriesInfo = {
 	id: string;
 	title: string;

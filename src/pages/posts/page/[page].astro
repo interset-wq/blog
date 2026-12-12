@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import PostArchive from '../../../components/PostArchive.astro';
+import { SITE_DESCRIPTION } from '../../../consts';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getPosts, getTopLevelPosts, POSTS_PER_PAGE } from '../../../utils/posts';
+
+export async function getStaticPaths() {
+	const posts = getTopLevelPosts(getPosts(await getCollection('blog')));
+	const pageCount = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+
+	return Array.from({ length: Math.max(0, pageCount - 1) }, (_, index) => ({
+		params: { page: String(index + 2) },
+		props: { page: index + 2 },
+	}));
+}
+
+const { page } = Astro.props;
+---
+
+<BaseLayout title={`文章 · 第 ${page} 页`} description={`全部文章 · ${SITE_DESCRIPTION}`}>
+	<PostArchive {page} />
+</BaseLayout>
