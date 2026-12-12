@@ -1,0 +1,383 @@
+---
+import { getCollection } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
+import PostCover from '../../components/PostCover.astro';
+import { SITE_DESCRIPTION } from '../../consts';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSeriesList, postHref, readingTime } from '../../utils/posts';
+
+const base = import.meta.env.BASE_URL;
+const allPosts = await getCollection('blog');
+const series = getSeriesList(allPosts);
+const chapterTotal = series.reduce((sum, item) => sum + item.chapters.length, 0);
+const latest = series[0]?.latest;
+---
+
+<BaseLayout title="系列" description={`系列笔记 · ${SITE_DESCRIPTION}`}>
+	<section class="page-hero">
+		<div class="wrap page-hero-inner">
+			<div>
+				<p class="eyebrow">Series</p>
+				<h1>系列笔记</h1>
+				<p class="page-lead">
+					成体系的学习笔记按主题归档。每个系列都有总览与固定阅读顺序，可以顺着目录一篇篇读下去。
+				</p>
+			</div>
+			<div class="hero-count">
+				<strong>{series.length}</strong>
+				<span>个系列 · 共 {chapterTotal} 篇章节</span>
+			</div>
+		</div>
+	</section>
+
+	<div class="wrap series-page">
+		<div class="list-meta">
+			<span>{series.length} 个系列 · {chapterTotal} 篇章节</span>
+			{
+				latest && (
+					<span>
+						最近更新 · <FormattedDate date={latest} format="long" />
+					</span>
+				)
+			}
+		</div>
+
+		<div class="series-stack">
+			{series.map((item, index) => (
+				<article class="series-entry" id={item.id}>
+					<a class="series-cover" href={item.href} aria-label={`${item.title} 系列总览`}>
+						<PostCover title={item.title} tags={item.tags} variant="card" />
+						<span class="series-index">S{String(index + 1).padStart(2, '0')}</span>
+					</a>
+
+					<div class="series-main">
+						<header class="series-head">
+							<div>
+								<p class="series-kicker">
+									系列 · {item.chapters.length} 篇章节
+								</p>
+								<h2>
+									<a href={item.href}>{item.title}</a>
+								</h2>
+								<p class="series-desc">{item.description}</p>
+							</div>
+							<a class="series-start" href={item.href}>
+								{item.overview ? '阅读总览' : '开始阅读'} →
+							</a>
+						</header>
+
+						<div class="series-meta">
+							<div class="tag-list">
+								{item.tags.slice(0, 4).map((tag) => (
+									<span class="tag">#{tag}</span>
+								))}
+							</div>
+							<span class="series-updated">
+								更新于 <FormattedDate date={item.latest} />
+							</span>
+						</div>
+
+						<ol class="chapter-list">
+							{item.posts.map((post) => {
+								const order = post.data.seriesOrder ?? 0;
+								return (
+									<li class:list={['chapter-item', order === 0 && 'is-overview']}>
+										<a href={postHref(post)}>
+											<span class="chapter-num">
+												{order === 0 ? '总览' : String(order).padStart(2, '0')}
+											</span>
+											<span class="chapter-title">{post.data.title}</span>
+											<span class="chapter-time">{readingTime(post.body)}</span>
+										</a>
+									</li>
+								);
+							})}
+						</ol>
+					</div>
+				</article>
+			))}
+		</div>
+	</div>
+</BaseLayout>
+
+<style>
+	.page-hero {
+		padding: clamp(2.4rem, 5vw, 4rem) 0 clamp(1.6rem, 3vw, 2.2rem);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.page-hero-inner {
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 2rem;
+	}
+
+	.page-hero h1 {
+		margin: 0 0 0.3em;
+		font-size: clamp(2.3rem, 4.6vw, 3.4rem);
+		letter-spacing: -0.03em;
+	}
+
+	.page-lead {
+		max-width: 42rem;
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.96rem;
+		line-height: 1.8;
+	}
+
+	.hero-count {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		flex-shrink: 0;
+		padding-bottom: 0.35rem;
+	}
+
+	.hero-count strong {
+		font-family: var(--font-display);
+		font-size: clamp(2.6rem, 5vw, 3.6rem);
+		font-weight: 700;
+		line-height: 1;
+		color: var(--accent);
+	}
+
+	.hero-count span {
+		margin-top: 0.3rem;
+		color: var(--muted);
+		font-size: 0.66rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+	}
+
+	.series-page {
+		padding-bottom: clamp(3rem, 7vw, 5rem);
+	}
+
+	.list-meta {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1.2rem 0 2rem;
+		border-bottom: 1px solid var(--line);
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.04em;
+	}
+
+	.series-stack {
+		display: grid;
+		gap: clamp(1.4rem, 3vw, 2rem);
+		margin-top: clamp(1.8rem, 4vw, 2.8rem);
+	}
+
+	.series-entry {
+		display: grid;
+		grid-template-columns: 190px minmax(0, 1fr);
+		gap: clamp(1.2rem, 2.5vw, 2rem);
+		padding: clamp(1.1rem, 2vw, 1.5rem);
+		border: 1px solid var(--line);
+		border-radius: var(--radius);
+		background: var(--bg-elevated);
+	}
+
+	.series-cover {
+		position: relative;
+		display: block;
+		align-self: start;
+	}
+
+	.series-cover :global(.post-cover) {
+		width: 100%;
+	}
+
+	.series-index {
+		position: absolute;
+		top: 0.6rem;
+		left: 0.6rem;
+		padding: 0.18rem 0.42rem;
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--bg) 78%, transparent);
+		color: var(--accent);
+		font-family: var(--font-mono);
+		font-size: 0.56rem;
+		font-weight: 700;
+		letter-spacing: 0.1em;
+		backdrop-filter: blur(6px);
+	}
+
+	.series-main {
+		min-width: 0;
+	}
+
+	.series-head {
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.series-kicker {
+		margin: 0 0 0.35rem;
+		color: var(--accent);
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.series-head h2 {
+		margin: 0;
+		font-size: clamp(1.25rem, 2.2vw, 1.6rem);
+		letter-spacing: -0.02em;
+	}
+
+	.series-head h2 a {
+		color: var(--ink);
+	}
+
+	.series-head h2 a:hover {
+		color: var(--accent);
+	}
+
+	.series-desc {
+		max-width: 44rem;
+		margin: 0.5rem 0 0;
+		color: var(--muted);
+		font-size: 0.88rem;
+		line-height: 1.7;
+	}
+
+	.series-start {
+		flex-shrink: 0;
+		margin-top: 0.15rem;
+		color: var(--accent);
+		font-size: 0.74rem;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.series-start:hover {
+		text-decoration: underline;
+	}
+
+	.series-meta {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.6rem;
+		margin: 0.85rem 0;
+		padding-bottom: 0.85rem;
+		border-bottom: 1px dashed var(--line);
+	}
+
+	.series-meta .tag-list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+
+	.series-updated {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		letter-spacing: 0.04em;
+	}
+
+	.chapter-list {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.15rem 1.4rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.chapter-item a {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+		align-items: baseline;
+		gap: 0.5rem;
+		padding: 0.32rem 0.35rem;
+		border-radius: 6px;
+		color: var(--ink-2);
+		font-size: 0.82rem;
+		transition:
+			background 0.15s,
+			color 0.15s;
+	}
+
+	.chapter-item a:hover {
+		background: var(--accent-soft);
+		color: var(--accent);
+	}
+
+	.chapter-item.is-overview a {
+		color: var(--accent);
+		font-weight: 600;
+	}
+
+	.chapter-num {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.6rem;
+		letter-spacing: 0.06em;
+	}
+
+	.chapter-item.is-overview .chapter-num {
+		color: var(--accent);
+		font-weight: 700;
+	}
+
+	.chapter-title {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.chapter-time {
+		color: var(--muted);
+		font-family: var(--font-mono);
+		font-size: 0.58rem;
+	}
+
+	@media (max-width: 760px) {
+		.page-hero-inner {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 1.2rem;
+		}
+
+		.hero-count {
+			align-items: flex-start;
+		}
+
+		.series-entry {
+			grid-template-columns: 1fr;
+		}
+
+		.series-cover {
+			max-width: 220px;
+		}
+
+		.series-head {
+			flex-direction: column;
+			gap: 0.5rem;
+		}
+
+		.chapter-list {
+			grid-template-columns: 1fr;
+		}
+
+		.list-meta {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.35rem;
+		}
+	}
+</style>

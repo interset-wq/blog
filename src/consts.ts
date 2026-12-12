@@ -16,6 +16,7 @@ export const SOCIAL = {
 
 export const NAV_LINKS = [
 	{ href: '/posts/', label: '文章', en: 'Writing' },
+	{ href: '/series/', label: '系列', en: 'Series' },
 	{ href: '/tags/', label: '标签', en: 'Topics' },
 	{ href: '/about/', label: '关于', en: 'About' },
 ];

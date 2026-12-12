@@ -2,6 +2,19 @@ import type { CollectionEntry } from 'astro:content';
 
 export type Post = CollectionEntry<'blog'>;
 
+export type SeriesInfo = {
+	id: string;
+	title: string;
+	description: string;
+	tags: string[];
+	overview?: Post;
+	/** Overview first, then chapters ordered by `seriesOrder`. */
+	posts: Post[];
+	chapters: Post[];
+	latest: Date;
+	href: string;
+};
+
 export function byNewest(a: Post, b: Post) {
 	return b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 }
@@ -10,8 +23,23 @@ export function getPosts(posts: Post[]) {
 	return [...posts].sort(byNewest);
 }
 
+/** Series posts live in a directory, so the first path segment is the series id. */
+export function seriesIdOf(post: Post): string | undefined {
+	const slash = post.id.indexOf('/');
+	if (slash > 0) return post.id.slice(0, slash);
+	return post.data.seriesId;
+}
+
+export function seriesOrderOf(post: Post) {
+	return post.data.seriesOrder ?? 0;
+}
+
+export function isSeriesOverview(post: Post) {
+	return seriesIdOf(post) !== undefined && seriesOrderOf(post) === 0;
+}
+
 export function isSeriesPart(post: Post) {
-	return typeof post.data.seriesOrder === 'number' && post.data.seriesOrder > 0;
+	return seriesIdOf(post) !== undefined && seriesOrderOf(post) > 0;
 }
 
 /** Only overview posts and standalone articles, without series chapters. */
@@ -22,15 +50,52 @@ export function getTopLevelPosts(posts: Post[]) {
 export function getSeriesPosts(posts: Post[], seriesId?: string) {
 	if (!seriesId) return [];
 	return posts
-		.filter((post) => post.data.seriesId === seriesId)
-		.sort((a, b) => (a.data.seriesOrder ?? 0) - (b.data.seriesOrder ?? 0));
+		.filter((post) => seriesIdOf(post) === seriesId)
+		.sort((a, b) => seriesOrderOf(a) - seriesOrderOf(b));
+}
+
+export function getSeriesList(posts: Post[]): SeriesInfo[] {
+	const groups = new Map<string, Post[]>();
+	for (const post of posts) {
+		const id = seriesIdOf(post);
+		if (!id) continue;
+		const group = groups.get(id);
+		if (group) group.push(post);
+		else groups.set(id, [post]);
+	}
+
+	const list: SeriesInfo[] = [];
+	for (const [id, group] of groups) {
+		const ordered = [...group].sort((a, b) => seriesOrderOf(a) - seriesOrderOf(b));
+		const overview = ordered.find((post) => seriesOrderOf(post) === 0);
+		if (ordered.length < 2) continue;
+		const chapters = ordered.filter((post) => seriesOrderOf(post) > 0);
+		const latest = ordered.reduce(
+			(max, post) => (post.data.pubDate > max ? post.data.pubDate : max),
+			ordered[0].data.pubDate,
+		);
+		list.push({
+			id,
+			title: overview?.data.title ?? chapters[0]?.data.title ?? id,
+			description: overview?.data.description ?? chapters[0]?.data.description ?? '',
+			tags: overview?.data.tags ?? chapters[0]?.data.tags ?? [],
+			overview,
+			posts: ordered,
+			chapters,
+			latest,
+			href: postHref(overview ?? ordered[0]),
+		});
+	}
+
+	return list.sort((a, b) => b.latest.valueOf() - a.latest.valueOf());
 }
 
 export function countSeriesParts(posts: Post[]) {
 	const counts = new Map<string, number>();
 	for (const post of posts) {
-		if (!post.data.seriesId) continue;
-		counts.set(post.data.seriesId, (counts.get(post.data.seriesId) ?? 0) + 1);
+		const id = seriesIdOf(post);
+		if (!id) continue;
+		counts.set(id, (counts.get(id) ?? 0) + 1);
 	}
 	return counts;
 }

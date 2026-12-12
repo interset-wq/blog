@@ -48,6 +48,33 @@ tags: ['Python', '后端']
 
 标签会自动出现在标签索引中。标签链接使用 slug 形式（例如 `HTML/CSS` → `/tags/html-css/`），显示时仍保留原始名称。
 
+### 系列文章
+
+成体系的文章放进独立目录，目录名就是系列地址。总览写成 `index.md`，章节按顺序编号：
+
+```text
+src/content/blog/node/
+├── index.md            # 系列总览，seriesOrder: 0
+├── 01-fs-and-path.md
+├── 02-buffer-and-stream.md
+└── 03-http.md
+```
+
+章节 frontmatter 只需要声明系列和顺序，系列标题与简介直接取总览：
+
+```markdown
+---
+title: Node 核心库：fs 与 path
+description: 一句话摘要
+pubDate: 2026-10-14
+tags: ['后端', 'Node.js']
+seriesId: node
+seriesOrder: 1
+---
+```
+
+对应的地址是 `/blog/series/`（系列总索引）与 `/blog/posts/node/`、`/blog/posts/node/01-fs-and-path/`。文章页会自动生成系列目录、阅读进度和上一篇 / 下一篇导航。
+
 ## 本地开发
 
 ```bash

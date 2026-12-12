@@ -5,6 +5,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { defineConfig, fontProviders } from 'astro/config';
 import katex from 'katex';
+import legacyRedirects from './src/data/legacy-redirects.mjs';
 
 const mathClasses = (node) => {
 	const className = node.properties?.className;
@@ -56,6 +57,7 @@ export default defineConfig({
 	site: 'https://interset-wq.github.io',
 	// GitHub Pages 部署在 interset-wq.github.io/blog/ 子路径下
 	base: '/blog',
+	redirects: legacyRedirects,
 	integrations: [mdx(), sitemap()],
 	markdown: {
 		processor: satteri({ features: { math: true }, hastPlugins: [katexMath] }),

@@ -54,8 +54,14 @@ const numberedToc = toc.map((heading) => {
 	return { ...heading, number: sheetH2 > 0 ? `${sheetH2}.${sheetH3}` : `${sheetH3}` };
 });
 const seriesParent = series.find((item) => item.data.seriesOrder === 0);
-const seriesName = seriesParent?.data.title ?? series[0]?.data.seriesTitle ?? '';
+const seriesName = seriesParent?.data.title ?? series[0]?.data.title ?? '';
 const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
+const seriesIndex = series.findIndex((item) => item.id === id);
+const seriesCurrent = seriesIndex >= 0 ? series[seriesIndex] : undefined;
+const seriesPrev = seriesIndex > 0 ? series[seriesIndex - 1] : undefined;
+const seriesNext = seriesIndex >= 0 && seriesIndex < series.length - 1 ? series[seriesIndex + 1] : undefined;
+const inSeries = seriesIndex >= 0 && series.length > 1;
+const chapterPosition = seriesParts.findIndex((item) => item.id === id) + 1;
 ---
 
 <BaseLayout title={title} description={description} type="article">
@@ -67,6 +73,14 @@ const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
 				<a href={`${base}/`}>首页</a>
 				<span aria-hidden="true">/</span>
 				<a href={`${base}/posts/`}>文章</a>
+				{inSeries && (
+					<>
+						<span aria-hidden="true">/</span>
+						<a href={`${base}/series/`}>系列</a>
+						<span aria-hidden="true">/</span>
+						<a href={`${base}/posts/${seriesParent?.id ?? series[0].id}/`}>{seriesName}</a>
+					</>
+				)}
 				<span aria-hidden="true">/</span>
 				<span class="current">{title}</span>
 			</nav>
@@ -123,8 +137,22 @@ const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
 					series.length > 1 && (
 						<nav class="series-box" aria-label="系列文章">
 							<div class="series-head">
-								<p class="series-kicker">系列 · {seriesParts.length} 篇</p>
-								<p class="series-title">{seriesName}</p>
+								<div>
+									<p class="series-kicker">
+										系列 · {seriesParts.length} 篇
+										{chapterPosition > 0 && (
+											<span class="series-position">
+												第 {chapterPosition} / {seriesParts.length} 篇
+											</span>
+										)}
+									</p>
+									<p class="series-title">{seriesName}</p>
+								</div>
+								{seriesParent && id !== seriesParent.id && (
+									<a class="series-overview" href={`${base}/posts/${seriesParent.id}/`}>
+										系列总览 →
+									</a>
+								)}
 							</div>
 							<ol class="series-list">
 								{series.map((item) => (
@@ -163,9 +191,39 @@ const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
 					</div>
 				</div>
 
-				<nav class="post-nav" aria-label="文章导航">
-					{
-						older ? (
+				{inSeries ? (
+					<nav class="post-nav post-nav--series" aria-label="系列导航">
+						{seriesPrev ? (
+							<a class="post-nav-card" href={`${base}/posts/${seriesPrev.id}/`}>
+								<span class="nav-label">
+									← {seriesPrev.data.seriesOrder === 0
+										? '系列总览'
+										: `上一篇 · ${String(seriesPrev.data.seriesOrder).padStart(2, '0')}`}
+								</span>
+								<strong>{seriesPrev.data.title}</strong>
+							</a>
+						) : (
+							<span></span>
+						)}
+						{seriesNext ? (
+							<a class="post-nav-card next" href={`${base}/posts/${seriesNext.id}/`}>
+								<span class="nav-label">
+									{seriesNext.data.seriesOrder === 0
+										? '系列总览'
+										: seriesCurrent?.data.seriesOrder === 0
+											? '开始阅读'
+											: `下一篇 · ${String(seriesNext.data.seriesOrder).padStart(2, '0')}`}{' '}
+									→
+								</span>
+								<strong>{seriesNext.data.title}</strong>
+							</a>
+						) : (
+							<span></span>
+						)}
+					</nav>
+				) : (
+					<nav class="post-nav" aria-label="文章导航">
+						{older ? (
 							<a class="post-nav-card" href={`${base}/posts/${older.id}/`}>
 								<span class="nav-label">← 更早一篇</span>
 								<strong>{older.data.title}</strong>
@@ -173,10 +231,8 @@ const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
 							</a>
 						) : (
 							<span></span>
-						)
-					}
-					{
-						newer ? (
+						)}
+						{newer ? (
 							<a class="post-nav-card next" href={`${base}/posts/${newer.id}/`}>
 								<span class="nav-label">更新一篇 →</span>
 								<strong>{newer.data.title}</strong>
@@ -184,9 +240,9 @@ const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
 							</a>
 						) : (
 							<span></span>
-						)
-					}
-				</nav>
+						)}
+					</nav>
+				)}
 			</div>
 
 			{
@@ -625,8 +681,10 @@ const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
 	}
 
 	.series-head {
-		display: grid;
-		gap: 0.25rem;
+		display: flex;
+		align-items: flex-start;
+		justify-content: space-between;
+		gap: 1rem;
 		margin-bottom: 0.85rem;
 	}
 
@@ -638,6 +696,27 @@ const seriesParts = series.filter((item) => item.data.seriesOrder !== 0);
 		font-weight: 700;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
+	}
+
+	.series-position {
+		margin-left: 0.55rem;
+		padding-left: 0.55rem;
+		border-left: 1px solid var(--line);
+		color: var(--muted);
+		letter-spacing: 0.06em;
+	}
+
+	.series-overview {
+		flex-shrink: 0;
+		margin-top: 0.15rem;
+		color: var(--muted);
+		font-size: 0.72rem;
+		font-weight: 600;
+		white-space: nowrap;
+	}
+
+	.series-overview:hover {
+		color: var(--accent);
 	}
 
 	.series-title {

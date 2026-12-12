@@ -7,9 +7,12 @@ export async function GET() {
 	const items = posts
 		.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
 		.map((post) => ({
+			id: post.id,
 			title: post.data.title,
 			description: post.data.description ?? '',
 			tags: post.data.tags ?? [],
+			series: post.data.seriesId ?? null,
+			seriesOrder: post.data.seriesOrder ?? null,
 			date: [
 				post.data.pubDate.getFullYear(),
 				String(post.data.pubDate.getMonth() + 1).padStart(2, '0'),

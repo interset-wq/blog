@@ -5,29 +5,25 @@ import PostCover from '../../components/PostCover.astro';
 import { SITE_DESCRIPTION } from '../../consts';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import {
-	countSeriesParts,
 	countTags,
 	getPosts,
+	getSeriesList,
 	getTopLevelPosts,
 	postHref,
 	readingTime,
+	seriesIdOf,
 	tagHref,
 } from '../../utils/posts';
 
 const base = import.meta.env.BASE_URL;
 const allPosts = getPosts(await getCollection('blog'));
 const posts = getTopLevelPosts(allPosts);
-const seriesCounts = countSeriesParts(allPosts);
+const seriesList = getSeriesList(allPosts);
 const tags = countTags(allPosts).slice(0, 7);
 const lastUpdated = posts[0]?.data.pubDate;
 
-const seriesPosts = posts.filter((post) => (seriesCounts.get(post.id) ?? 0) > 1);
-const standalone = posts.filter((post) => (seriesCounts.get(post.id) ?? 1) <= 1);
-
-const seriesTotal = seriesPosts.reduce(
-	(sum, post) => sum + (seriesCounts.get(post.id) ?? 1) - 1,
-	0,
-);
+const standalone = posts.filter((post) => seriesIdOf(post) === undefined);
+const seriesTotal = seriesList.reduce((sum, series) => sum + series.chapters.length, 0);
 
 const yearGroups: { year: string; posts: typeof standalone }[] = [];
 for (const post of standalone) {
@@ -74,7 +70,7 @@ for (const post of standalone) {
 
 		<div class="list-meta">
 			<span>
-				{seriesPosts.length} 个系列 · {seriesTotal} 篇章节 · {standalone.length} 篇独立文章
+				{seriesList.length} 个系列 · {seriesTotal} 篇章节 · {standalone.length} 篇独立文章
 			</span>
 			{
 				lastUpdated && (
@@ -86,39 +82,41 @@ for (const post of standalone) {
 		</div>
 
 		{
-			seriesPosts.length > 0 && (
+			seriesList.length > 0 && (
 				<section class="collection" aria-labelledby="series-heading">
 					<div class="section-head">
 						<div>
 							<p class="eyebrow">Series</p>
 							<h2 id="series-heading">系列笔记</h2>
 						</div>
-						<p class="section-note">{seriesPosts.length} 个系列 · {seriesTotal} 篇章节</p>
+						<p class="section-note">
+							{seriesList.length} 个系列 · {seriesTotal} 篇章节 ·
+							<a class="section-link" href={`${base}/series/`}>全部系列 →</a>
+						</p>
 					</div>
 
 					<div class="series-grid">
-						{seriesPosts.map((post) => {
-							const parts = (seriesCounts.get(post.id) ?? 1) - 1;
-							return (
-								<a class="series-card" href={postHref(post)}>
-									<PostCover title={post.data.title} tags={post.data.tags} variant="thumb" />
-									<div class="series-body">
-										<div class="series-top">
-											<span class="series-label">系列</span>
-											<span class="series-parts">{parts} 篇</span>
-										</div>
-										<h3>{post.data.title}</h3>
-										<p class="series-desc">{post.data.description}</p>
-										<div class="series-foot">
-											<span class="series-tags">
-												{post.data.tags.slice(0, 2).map((tag) => `#${tag}`).join(' ')}
-											</span>
-											<span class="series-go" aria-hidden="true">→</span>
-										</div>
+						{seriesList.map((series) => (
+							<a class="series-card" href={series.href}>
+								<PostCover title={series.title} tags={series.tags} variant="thumb" />
+								<div class="series-body">
+									<div class="series-top">
+										<span class="series-label">系列</span>
+										<span class="series-parts">
+											{series.chapters.length} 篇
+										</span>
 									</div>
-								</a>
-							);
-						})}
+									<h3>{series.title}</h3>
+									<p class="series-desc">{series.description}</p>
+									<div class="series-foot">
+										<span class="series-tags">
+											{series.tags.slice(0, 2).map((tag) => `#${tag}`).join(' ')}
+										</span>
+										<span class="series-go" aria-hidden="true">→</span>
+									</div>
+								</div>
+							</a>
+						))}
 					</div>
 				</section>
 			)
@@ -308,7 +306,15 @@ for (const post of standalone) {
 		font-family: var(--font-mono);
 		font-size: 0.64rem;
 		letter-spacing: 0.04em;
-		white-space: nowrap;
+	}
+
+	.section-link {
+		color: var(--accent);
+		font-weight: 700;
+	}
+
+	.section-link:hover {
+		text-decoration: underline;
 	}
 
 	/* ---------- series shelf ---------- */
