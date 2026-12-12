@@ -185,10 +185,16 @@ th {
 	font-weight: 700;
 }
 
+/* 只画 outline，不要改 border-radius：否则圆形/胶囊按钮在聚焦时会
+   变成矩形高亮。现代浏览器会让 outline 跟随元素本身的圆角。 */
 :focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 3px;
-	border-radius: 4px;
+}
+
+/* 触屏点击不要出现系统默认的矩形高亮块，改用 :active 反馈。 */
+html {
+	-webkit-tap-highlight-color: transparent;
 }
 
 /* ---------- layout helpers ---------- */

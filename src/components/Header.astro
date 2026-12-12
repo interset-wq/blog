@@ -163,6 +163,11 @@ function isActive(href: string) {
 		background: var(--bg-soft);
 	}
 
+	.nav-link:active {
+		background: var(--bg-soft);
+		transform: scale(0.97);
+	}
+
 	.nav-zh {
 		font-size: 0.9rem;
 		font-weight: 700;
@@ -212,6 +217,10 @@ function isActive(href: string) {
 	.icon-btn:hover {
 		border-color: var(--accent);
 		color: var(--accent);
+	}
+
+	.icon-btn:active {
+		transform: scale(0.94);
 	}
 
 	.icon-btn svg {
