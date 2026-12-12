@@ -47,7 +47,16 @@ const year = new Date().getFullYear();
 
 	<div class="wrap footer-app">
 		<div class="footer-app-card">
-			<span class="footer-app-icon" aria-hidden="true">P</span>
+			<img
+				class="footer-app-icon"
+				src={`${base}/images/apps/pullread.png`}
+				srcset={`${base}/images/apps/pullread.png 1x, ${base}/images/apps/pullread@2x.png 2x`}
+				width="44"
+				height="44"
+				alt="Pullread 图标"
+				loading="lazy"
+				decoding="async"
+			/>
 			<div class="footer-app-body">
 				<p class="footer-app-kicker">离线阅读 App</p>
 				<p class="footer-app-title">Pullread</p>
@@ -183,17 +192,13 @@ const year = new Date().getFullYear();
 	}
 
 	.footer-app-icon {
-		display: grid;
-		place-items: center;
+		display: block;
 		width: 44px;
 		height: 44px;
 		border-radius: 13px;
-		background: var(--accent);
-		color: var(--bg);
-		font-family: var(--font-display);
-		font-size: 1.35rem;
-		font-weight: 700;
-		line-height: 1;
+		object-fit: cover;
+		border: 1px solid var(--line);
+		background: var(--bg-elevated);
 	}
 
 	.footer-app-body {
