@@ -19,7 +19,7 @@ export default {
 	'/posts/legacy-111': '/blog/posts/tailwind/',
 	'/posts/legacy-111-6122780209': '/blog/posts/tailwind/01-css-preprocessors-sass/',
 	'/posts/legacy-111-6122786046': '/blog/posts/tailwind/02-css-variables/',
-	'/posts/legacy-111-6122791010': '/blog/posts/tailwind/03-css-variables-2/',
+	'/posts/legacy-111-6122791010': '/blog/posts/tailwind/02-css-variables/',
 	'/posts/legacy-112': '/blog/posts/python-basics/',
 	'/posts/legacy-112-6039403493': '/blog/posts/python-basics/05-oop/',
 	'/posts/legacy-112-6050754399': '/blog/posts/python-basics/01-comments-variables-builtins/',
